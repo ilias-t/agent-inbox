@@ -17,6 +17,14 @@ export function flattenItem(d: Doc<Item>, snoozes: Snoozes = {}): ItemRow {
   return row;
 }
 // Orchestrators read id-first, as in the artifact (data.id, forced to the doc id by the server, wins).
+// The doc that owns an item, for its links, titles and chat link: the item's `manager` doc when it names one that
+// exists (managers post with a token that may only write `orchestrator`), else the `orchestrator` doc.
+// Filtering and permissions stay keyed on `orchestrator`.
+export function ownerOrch(item: { manager?: string; orchestrator?: string }, orchs: OrchRow[]): OrchRow | null {
+  const by = (id: string | undefined) => (id ? orchs.find((o) => o.id === id) || null : null);
+  return by(item.manager) || by(item.orchestrator);
+}
+
 export function flattenOrch(d: Doc<Orchestrator>): OrchRow {
   return { id: d.id, ...d.data } as OrchRow;
 }
