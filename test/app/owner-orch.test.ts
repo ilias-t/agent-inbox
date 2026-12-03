@@ -2,18 +2,18 @@
 import { describe, expect, it } from "vitest";
 import { ownerOrch, type OrchRow } from "../../src/lib/items.ts";
 
-const orchs = [{ id: "dp", session_url: "https://x/dp" }, { id: "DP192", session_url: "https://x/192" }] as OrchRow[];
+const orchs = [{ id: "lead", session_url: "https://x/lead" }, { id: "O3", session_url: "https://x/o3" }] as OrchRow[];
 
 describe("ownerOrch", () => {
   it("prefers the manager's doc when it exists", () => {
-    expect(ownerOrch({ orchestrator: "dp", manager: "DP192" }, orchs)?.id).toBe("DP192");
+    expect(ownerOrch({ orchestrator: "lead", manager: "O3" }, orchs)?.id).toBe("O3");
   });
   it("falls back to the orchestrator when the manager's doc is missing", () => {
-    expect(ownerOrch({ orchestrator: "dp", manager: "DP999" }, orchs)?.id).toBe("dp");
+    expect(ownerOrch({ orchestrator: "lead", manager: "O9" }, orchs)?.id).toBe("lead");
   });
   it("uses the orchestrator when no manager is set, and nothing when neither resolves", () => {
-    expect(ownerOrch({ orchestrator: "dp" }, orchs)?.id).toBe("dp");
-    expect(ownerOrch({ manager: "DP1" }, orchs)).toBeNull();
+    expect(ownerOrch({ orchestrator: "lead" }, orchs)?.id).toBe("lead");
+    expect(ownerOrch({ manager: "O1" }, orchs)).toBeNull();
     expect(ownerOrch({}, orchs)).toBeNull();
   });
 });
