@@ -16,7 +16,7 @@ import { snoozePresets } from "../lib/snooze.ts";
 import { absTime, relSpan } from "../lib/time.ts";
 import { ApiError, store } from "../store.ts";
 import {
-  applyItem, applySnooze, inboxItems, itemById, markSeen, myEmail, myRole, orchById, scheduleZone, state, type AskDraft, type AssignDraft, type Draft, type QaMsg,
+  applyItem, applySnooze, inboxItems, itemById, markSeen, myEmail, myRole, orchOf, scheduleZone, state, type AskDraft, type AssignDraft, type Draft, type QaMsg,
 } from "../state.ts";
 import { ASK_ICON, SNOOZE_ICON, assigneeBadge, chatButton, linksBlock, section, skeleton, wakeText } from "./rows.ts";
 import { reviewChip } from "./reviews.ts";
@@ -109,7 +109,7 @@ export function renderItemPage(id: string, box: HTMLElement): void {
       : '<div class="panel empty"><strong>This item isn\'t in the inbox any more.</strong><span class="small">The orchestrator may have removed it.</span><a class="btn" href="#inbox">Back to the inbox</a></div>';
     return;
   }
-  const orch = orchById(item.orchestrator), qa = state.qa.id === id ? state.qa : null;
+  const orch = orchOf(item), qa = state.qa.id === id ? state.qa : null;
   // Crossing below 1100px from a preset in the aside (s puts focus there): the presets stay drawn, in the More sheet,
   // so focus can follow them there.
   const was = document.activeElement;
@@ -289,7 +289,7 @@ function itemHead(item: ItemRow, orch: OrchRow | null): string {
     (item.source ? '<span class="src">from ' + esc(item.source) + "</span>" : "") +
     relSpan(item.created_at) + '</span><span class="mright">' + pinButton(pinKey("item", item.id), isOpen(item) ? "the Inbox" : "History");
   if (item.orchestrator && !inlineSecondary()) {
-    const oid = item.orchestrator;
+    const oid = ownerId(item, orch);
     h += '<button type="button" class="octx" id="ctx-btn" data-more="ctx" aria-label="' + esc(oid) + ' context: why and goal">' + esc(orchName(oid, orch)) + CHEV + "</button>";
   }
   if (!inlineSecondary() && !state.signedOut) {
@@ -299,6 +299,9 @@ function itemHead(item: ItemRow, orch: OrchRow | null): string {
 }
 
 // "O3 change log": the orchestrator's id with its session title.
+// The id of the section an item's links lead to: its owning manager's doc, else what the item names.
+function ownerId(item: ItemRow, orch: OrchRow | null): string { return orch ? orch.id : item.orchestrator || ""; }
+
 function orchName(oid: string, orch: OrchRow | null): string {
   const st = orch && orch.session_title ? String(orch.session_title) : "";
   return st ? (st.startsWith(oid) ? st : oid + " · " + st) : oid;
@@ -318,7 +321,7 @@ function answeredLine(item: ItemRow, qa: typeof state.qa | null): string {
 // One command for the viewer to run: "! <command>" is what they paste into the session that asked (from a phone too),
 // with the link to that session beside it.
 function commandBlock(item: ItemRow, orch: OrchRow | null): string {
-  const cmd = "! " + String(item.command).trim(), chat = chatButton(orch, "Open " + (item.orchestrator || "manager") + " chat");
+  const cmd = "! " + String(item.command).trim(), chat = chatButton(orch, "Open " + (ownerId(item, orch) || "manager") + " chat");
   const body = '<div class="codeblock"><button type="button" class="copybtn" data-copy-code aria-label="Copy command">Copy</button><pre><code>' + esc(cmd) + "</code></pre></div>";
   return section("Run this", body + (chat ? '<div class="actions sec">' + chat + "</div>" : ""), "cmdsec");
 }
@@ -396,7 +399,7 @@ function secondaryBlocks(item: ItemRow, orch: OrchRow | null, qa: typeof state.q
 
 // Evidence links, then Open chat; in the aside the chat sits in the heading's row when there are links.
 function evidenceBlock(item: ItemRow, orch: OrchRow | null, aside: boolean): string {
-  const lb = linksBlock(evidenceOf(item)), cb = item.orchestrator ? chatButton(orch, "Open " + item.orchestrator + " chat") : "";
+  const lb = linksBlock(evidenceOf(item)), cb = item.orchestrator ? chatButton(orch, "Open " + ownerId(item, orch) + " chat") : "";
   const chat = cb ? '<div class="actions sec">' + cb + "</div>" : "";
   if (!lb) return chat;
   if (aside && cb) return '<section class="bk sec" id="evidence"><div class="sechd"><h3 class="slabel">Evidence</h3>' + cb + "</div>" + lb + "</section>";
@@ -416,7 +419,7 @@ function contextBlock(item: ItemRow): string {
 // Open unless toggled: in the More sheet, and from 1100px at the top of the main column.
 function ctxStrip(item: ItemRow, orch: OrchRow | null): string {
   if (!item.orchestrator) return "";
-  const oid = item.orchestrator, why = orch ? plain(orch.motivation) : "", goal = orch && orch.goal, line: string[] = [];
+  const oid = ownerId(item, orch), why = orch ? plain(orch.motivation) : "", goal = orch && orch.goal, line: string[] = [];
   if (why) line.push("<b>Why:</b> " + esc(why));
   if (goal) line.push("<b>Goal:</b> " + esc(goal));
   if (!line.length) line.push(orch ? "No briefing yet" : "Not on the team list");

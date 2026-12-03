@@ -90,6 +90,8 @@ Item from a file (all briefing fields; the server stamps `created_at`/`updated_a
 }
 ```
 
+Set `manager` (e.g. `"manager": "O3"`) on an item to make the inbox link the owning manager's section and session chat. A manager's token may only write its own `orchestrator` value, so without `manager` every card links to that section. `manager` is used only when that manager's doc exists; otherwise the card falls back to `orchestrator`. Filtering and permissions still follow `orchestrator`.
+
 A tick's writes as one batch (each op is the body of the single write, plus `op` and `id`; pin every doc you read with its `version`):
 
 ```bash

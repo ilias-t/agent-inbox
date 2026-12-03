@@ -6,7 +6,7 @@ import { mergePage, mergeState, oldestArchived, windowGap, type Cursor } from ".
 import { identityOf, type Synced } from "./lib/delta.ts";
 import type { HistoryFilter } from "./lib/history.ts";
 import { snoozeZone } from "./lib/snooze.ts";
-import { filterAssignee, flattenItem, flattenOrch, isAssigneeFilter, type AssigneeFilter, type ItemRow, type OrchRow } from "./lib/items.ts";
+import { filterAssignee, flattenItem, flattenOrch, isAssigneeFilter, ownerOrch, type AssigneeFilter, type ItemRow, type OrchRow } from "./lib/items.ts";
 import { roleOf } from "./lib/roles.ts";
 import type { Layout } from "./lib/layout.ts";
 
@@ -248,6 +248,8 @@ export function scheduleZone(): string {
 // A loaded item, else one fetched for its own page or found by History's server search.
 export function itemById(id: string): ItemRow | null { return state.items.find((x) => x.id === id) || state.extra.get(id) || null; }
 export function orchById(id: string | null | undefined): OrchRow | null { return id == null ? null : state.orchestrators.find((o) => o.id === id) || null; }
+// The manager doc that owns an item (its `manager`, else its `orchestrator`): see ownerOrch.
+export function orchOf(item: ItemRow): OrchRow | null { return ownerOrch(item, state.orchestrators); }
 
 // At most every 5 s, unless `force`d (an answer the viewer hasn't seen yet is on screen). True when it recorded a look.
 export function markSeen(id: string, force = false): boolean {

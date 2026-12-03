@@ -49,6 +49,7 @@ export interface Item {
   cost_of_waiting?: string;
   evidence?: Link[];
   orchestrator?: string;
+  manager?: string; // the owning manager's id (e.g. "DP192"): the UI links its section and session instead of `orchestrator`'s
   assignee?: string; // email of the human it's routed to; absent = unassigned
   priority?: Priority;
   links?: Link[];
