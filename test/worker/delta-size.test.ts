@@ -63,7 +63,11 @@ async function rowsRead(path: string): Promise<number> {
   let rows = 0;
   const DB = new Proxy(env.DB, {
     get(target, prop) {
-      if (prop !== "batch") return Reflect.get(target, prop, target);
+      if (prop !== "batch") {
+        // Bound to the real database: D1's own methods read private fields, which a proxy doesn't have.
+        const value = Reflect.get(target, prop, target);
+        return typeof value === "function" ? value.bind(target) : value;
+      }
       return async (stmts: D1PreparedStatement[]) => {
         const results = await target.batch(stmts);
         for (const r of results) rows += r.meta.rows_read ?? 0;

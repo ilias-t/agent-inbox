@@ -85,7 +85,8 @@ function counting(db: D1Database) {
           return results;
         };
       }
-      return Reflect.get(t, prop, t);
+      const value = Reflect.get(t, prop, t);
+      return typeof value === "function" ? value.bind(t) : value; // D1's methods read private fields
     },
   });
   return { DB, counter };
