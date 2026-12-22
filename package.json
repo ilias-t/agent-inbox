@@ -45,7 +45,7 @@
     "contrast": "node scripts/contrast.mjs"
   },
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.19.0"
   },
   "dependencies": {
     "jose": "^6.3.1"
