@@ -64,7 +64,10 @@ describe("change feed", () => {
     let feedQueries = 0;
     const db = new Proxy(env.DB, {
       get(target, prop) {
-        if (prop !== "prepare") return Reflect.get(target, prop, target);
+        if (prop !== "prepare") {
+          const value = Reflect.get(target, prop, target);
+          return typeof value === "function" ? value.bind(target) : value; // D1's methods read private fields
+        }
         return (sql: string) => {
           const stmt = target.prepare(sql);
           if (!sql.includes("FROM changes")) return stmt;
