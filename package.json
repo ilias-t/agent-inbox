@@ -51,7 +51,7 @@
     "jose": "^6.3.1"
   },
   "devDependencies": {
-    "@cloudflare/vitest-plugin": "^1.13.0",
+    "@cloudflare/vitest-plugin": "^1.13.1",
     "@cloudflare/workers-types": "^5.20261217.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
     "@fontsource-variable/instrument-sans": "^5.3.1",
@@ -59,9 +59,9 @@
     "@types/node": "^22.20.8",
     "jsonc-parser": "^3.3.1",
     "typescript": "^7.1.2",
-    "vite": "^8.4.4",
+    "vite": "^8.4.5",
     "vitest": "~5.1.2",
-    "wrangler": "^4.176.0"
+    "wrangler": "^4.176.1"
   },
   "overrides": {
     "sharp": "^0.35.5"
